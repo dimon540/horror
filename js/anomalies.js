@@ -2,13 +2,13 @@ export function spawnAnomaly({THREE,scene,mat,lamps,poster,door,bin,sign,box,odd
 if(n===0)lamps.forEach(l=>{l.light.color.setHex(0xff1710);l.light.intensity=1.2});
 if(n===1)poster.material=mat(0x8d1714);
 if(n===2)door.scale.y=1.65;
-if(n===3){let g=new THREE.Group();g.add(new THREE.Mesh(new THREE.CapsuleGeometry(.28,.9,4,7),mat(0x020303)));g.children[0].position.y=.8;let h=new THREE.Mesh(new THREE.SphereGeometry(.25,8,6),mat(0x010101));h.position.y=1.55;g.add(h);g.position.set(.1,0,-19);scene.add(g);odd.push(g)}
+if(n===3){let g=new THREE.Group();g.add(new THREE.Mesh(new THREE.CapsuleGeometry(.28,.9,4,7),mat(0x020303)));g.children[0].position.y=.8;let h=new THREE.Mesh(new THREE.SphereGeometry(.25,8,6),mat(0x010101));h.position.y=1.55;g.add(h);g.position.set(.1,0,-19);g.userData.anomalyType='shadow';scene.add(g);odd.push(g)}
 if(n===4){bin.position.x-=.9;bin.rotation.z=.25}
 if(n===5){let h=new THREE.Mesh(new THREE.SphereGeometry(.35,12,10),mat(0xc7bfae));h.position.set(-1.7,1.7,-18);scene.add(h);odd.push(h)}
 if(n===6){let p=box(.5,.5,.5,mat(0x8e1111),1.4,.3,-17);odd.push(p)}
 if(n===7)sign.material=mat(0x8b1512);
 if(n===8){lamps[2].light.intensity=0;lamps[2].bulb.material=new THREE.MeshBasicMaterial({color:0x170000})}
-if(n===9){let g=new THREE.Group();for(let i=0;i<4;i++){let s=new THREE.Mesh(new THREE.BoxGeometry(.08,1.3,.08),mat(0x020202));s.position.set((i-1.5)*.17,.65,0);g.add(s)}g.position.set(0,0,-19);scene.add(g);odd.push(g)}
+if(n===9){let g=new THREE.Group();for(let i=0;i<4;i++){let s=new THREE.Mesh(new THREE.BoxGeometry(.08,1.3,.08),mat(0x020202));s.position.set((i-1.5)*.17,.65,0);g.add(s)}g.position.set(0,0,-19);g.userData.anomalyType='watchers';scene.add(g);odd.push(g)}
 if(n===10){
  // Высокая сутулая сущность с непропорционально длинными руками.
  const creature=new THREE.Group();
@@ -42,8 +42,33 @@ if(n===10){
  addPart(new THREE.SphereGeometry(.025,6,5),eyes,-.11,2.16,-.17);
  creature.position.set(-1.05,0,-18);
  creature.rotation.y=.28;
+ creature.userData.anomalyType='stalker';
  scene.add(creature);odd.push(creature);
 }
 // Игрок сам решает, когда развернуться: аномалия не управляет камерой.
 $('objective').textContent='АНОМАЛИЯ ОБНАРУЖЕНА — РАЗВЕРНИСЬ И ВЕРНИСЬ';
 drone()}
+
+
+// Живые аномалии обновляются отдельно от их создания.
+export function updateAnomalies({odd,camera,delta,time}){
+ let caught=false;
+ for(const entity of odd){
+  const kind=entity.userData?.anomalyType;
+  if(kind==='stalker'){
+   const dx=camera.position.x-entity.position.x;
+   const dz=(camera.position.z-.65)-entity.position.z;
+   const distance=Math.hypot(dx,dz);
+   if(distance>1.12){const speed=.82*delta;entity.position.x+=dx/distance*speed;entity.position.z+=dz/distance*speed;}
+   entity.rotation.y=Math.atan2(dx,dz)+Math.PI;
+   entity.position.y=Math.sin(time*5)*.035;
+   if(distance<1.22)caught=true;
+  }else if(kind==='shadow'){
+   entity.rotation.y=Math.sin(time*.8)*.12;
+   entity.position.x=Math.sin(time*.65)*.12;
+  }else if(kind==='watchers'){
+   entity.children.forEach((figure,index)=>{figure.rotation.z=Math.sin(time*1.4+index*.8)*.035;});
+  }
+ }
+ return caught;
+}

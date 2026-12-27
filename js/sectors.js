@@ -1,7 +1,7 @@
 function labelTexture(tex,text,accent){return tex((x,w,h)=>{x.fillStyle='#101713';x.fillRect(0,0,w,h);x.fillStyle=accent;x.fillRect(0,0,w,18);x.fillStyle='#e3e9df';x.font='bold 34px Arial';x.textAlign='center';x.fillText(text, w/2, h/2+12);x.strokeStyle='#8b988c';x.lineWidth=5;x.strokeRect(8,8,w-16,h-16)},512,128)}
 function addSectorProp({box,mat,scene,sectorDecor},w,h,d,color,x,y,z){const p=box(w,h,d,mat(color),x,y,z);sectorDecor.push(p);return p}
 export function buildSectorTheme({THREE,scene,level,batteryCell,lamps,mat,box,sectorDecor,tex}){
- sectorDecor.forEach(o=>scene.remove(o));sectorDecor=[];
+ sectorDecor.forEach(o=>scene.remove(o));sectorDecor.length=0;
  if(batteryCell){batteryCell.position.set(level%2? -1.45:1.45,.28,-15.5-(level%3)*2);batteryCell.visible=true;}
  const palettes=[
   {fog:0x18221b,light:0xd5e5d5,accent:'#b7c9b8',name:'ПЕРЕХОД'},
@@ -133,28 +133,6 @@ if(level===7){
  addSectorProp({box,mat,scene,sectorDecor},.2,2.75,.22,frameColor,-1.88,1.38,-3.1);
  addSectorProp({box,mat,scene,sectorDecor},.2,2.75,.22,frameColor,1.88,1.38,-3.1);
  addSectorProp({box,mat,scene,sectorDecor},3.95,.2,.24,frameColor,0,2.78,-3.1);
- if(level===1){ // архивные стеллажи и коробки
-  for(let z=-8;z>-24;z-=5){for(let y of [.45,1.05,1.65,2.25])addSectorProp({box,mat,scene,sectorDecor},.12,.07,1.15,0x9b8960,-1.82,y,z);addSectorProp({box,mat,scene,sectorDecor},.12,2.25,.12,0x554b38,-1.82,1.12,z-.52);addSectorProp({box,mat,scene,sectorDecor},.12,2.25,.12,0x554b38,-1.82,1.12,z+.52);addSectorProp({box,mat,scene,sectorDecor},.42,.32,.42,0x766447,-1.48,.25,z-.2)}
- }
- if(level===2){ // жилые двери и окна с холодным светом
-  for(let z=-8;z>-24;z-=7){addSectorProp({box,mat,scene,sectorDecor},.12,2.25,1.35,0x354353,2.12,1.12,z);addSectorProp({box,mat,scene,sectorDecor},.035,.75,.5,0x9db4c8,2.04,1.55,z-.12);addSectorProp({box,mat,scene,sectorDecor},.08,.08,.08,0xc6b783,1.98,1.05,z+.42);addSectorProp({box,mat,scene,sectorDecor},.12,1.8,1.1,0x3d4855,-2.12,.9,z-3)}
- }
- if(level===3){ // койки и медицинские ширмы
-  for(let z=-8;z>-24;z-=7){addSectorProp({box,mat,scene,sectorDecor},.9,.18,1.8,0x9aa1a0,1.35,.55,z);addSectorProp({box,mat,scene,sectorDecor},.9,.12,.35,0xd0d0c8,1.35,.72,z-.55);addSectorProp({box,mat,scene,sectorDecor},.06,2.2,.06,0xaaa5b0,1.82,1.25,z-.85);addSectorProp({box,mat,scene,sectorDecor},.06,2.2,.06,0xaaa5b0,1.82,1.25,z+.85);addSectorProp({box,mat,scene,sectorDecor},.04,1.8,1.7,0x777382,1.82,1.25,z)}
- }
- if(level===4){ // генераторы и магистральные трубы
-  for(let z=-8;z>-24;z-=6){addSectorProp({box,mat,scene,sectorDecor},.85,1.35,.9,0x394536,-1.45,.68,z);addSectorProp({box,mat,scene,sectorDecor},.9,.08,.94,0x87936d,-1.45,1.38,z);addSectorProp({box,mat,scene,sectorDecor},.12,.12,4.2,0x9b7548,1.95,2.55,z);addSectorProp({box,mat,scene,sectorDecor},.12,.12,4.2,0x596d58,1.72,2.25,z)}
- }
- if(level===5){ // станционная платформа, скамьи и указатели
-  for(let z=-9;z>-24;z-=7){addSectorProp({box,mat,scene,sectorDecor},1.25,.18,.42,0x53636a,-1.35,.62,z);addSectorProp({box,mat,scene,sectorDecor},.08,.55,.08,0x37454b,-1.82,.35,z);addSectorProp({box,mat,scene,sectorDecor},.08,.55,.08,0x37454b,-.88,.35,z);addSectorProp({box,mat,scene,sectorDecor},.05,1.25,.05,0x91a8aa,1.9,1.8,z)}
-  addSectorProp({box,mat,scene,sectorDecor},.08,.04,25,0xd0b45c,1.55,.04,-15);
- }
- if(level===6){ // тоннельные бетонные рёбра и кабели
-  for(let z=-7;z>-25;z-=4){addSectorProp({box,mat,scene,sectorDecor},.18,3,.22,0x4b5550,-2.05,1.5,z);addSectorProp({box,mat,scene,sectorDecor},.18,3,.22,0x4b5550,2.05,1.5,z);addSectorProp({box,mat,scene,sectorDecor},4.1,.18,.22,0x4b5550,0,2.9,z);addSectorProp({box,mat,scene,sectorDecor},.05,.05,3.6,0x9a9d83,1.75,2.55,z)}
- }
- if(level===7){ // невозможная геометрия нулевого сектора
-  for(let z=-7;z>-25;z-=5){addSectorProp({box,mat,scene,sectorDecor},.1,2.8,.1,0x995b78,-1.35,1.4,z);addSectorProp({box,mat,scene,sectorDecor},.1,2.8,.1,0x995b78,1.35,1.4,z);addSectorProp({box,mat,scene,sectorDecor},2.8,.08,.08,0x995b78,0,2.35,z);addSectorProp({box,mat,scene,sectorDecor},.7,.7,.08,0x452a3c,0,1.2,z)}
-  addSectorProp({box,mat,scene,sectorDecor},2.8,.08,.08,0xd28aaa,0,2.8,-23);
- }
+
 }
 

@@ -21,7 +21,7 @@ for(let z=-2;z>-27;z-=5){for(let s of [-1,1]){let d=box(.08,2.3,.95,mat(0x343d37
 poster=box(1.15,1.55,.06,pm,-2.29,1.75,-5);poster.rotation.y=Math.PI/2;
 for(let z=4;z>-28;z-=5){box(.85,.09,2.2,mat(0x101713),0,3.02,z);let bulb=box(.62,.025,1.85,new THREE.MeshBasicMaterial({color:0xc4d6c5}),0,2.96,z);let light=new THREE.PointLight(0xd5e5d5,1.35,11);light.position.set(0,2.7,z);scene.add(light);lamps.push({light,bulb,base:1.35,phase:Math.random()*7})}
 sign=box(.8,.8,.08,sm,0,2.2,-26.8);sign.rotation.y=Math.PI;noteObject=box(.04,.48,.34,mat(0xc8bd91),2.27,1.35,-10);batteryCell=box(.22,.42,.12,mat(0x9ebd75),1.45,.28,-16);batteryCell.material.emissive=new THREE.Color(0x263d16);batteryCell.userData.pickup=true;noteObject.rotation.z=-.08;noteObject.userData.note=true;bin=box(.55,.8,.55,mat(0x242b27),1.6,.4,-20);bin.userData.home=bin.position.clone();
-let ambient=new THREE.AmbientLight(0x9eae9f,.62);scene.add(ambient);scene.add(new THREE.HemisphereLight(0xb4c5b5,0x303a32,.42));flashlight=new THREE.SpotLight(0xe5f0dc,2.2,17,Math.PI/7,.45,1.2);flashlight.position.set(0,0,0);flashlight.target.position.set(0,0,-1);camera.add(flashlight);camera.add(flashlight.target);
+let ambient=new THREE.AmbientLight(0x9eae9f,.38);scene.add(ambient);scene.add(new THREE.HemisphereLight(0xb4c5b5,0x202820,.32));flashlight=new THREE.SpotLight(0xe5f0dc,2.2,17,Math.PI/7,.45,1.2);flashlight.position.set(0,0,0);flashlight.target.position.set(0,0,-1);camera.add(flashlight);camera.add(flashlight.target);
 }
 function audioInit(){let C=window.AudioContext||window.webkitAudioContext;if(!C)return;audio=new C();master=audio.createGain();master.gain.value=.4;master.connect(audio.destination);let o=audio.createOscillator(),g=audio.createGain(),f=audio.createBiquadFilter();o.type='sawtooth';o.frequency.value=52;f.type='lowpass';f.frequency.value=120;g.gain.value=.018;o.connect(f);f.connect(g);g.connect(master);o.start()}
 function tone(freq,dur,type='sine',vol=.12,delay=0){if(!audio)return;let o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+delay;o.type=type;o.frequency.setValueAtTime(freq,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(master);o.start(t);o.stop(t+dur+.05)}
@@ -64,21 +64,56 @@ function applySectorTheme(){
  lamps.forEach(l=>{l.light.color.setHex(p.light);l.base=level===7?1.55:1.35;l.light.intensity=l.base});
  const board=new THREE.Mesh(new THREE.BoxGeometry(1.25,.42,.07),new THREE.MeshStandardMaterial({map:labelTexture(p.name,p.accent),emissive:0x101010}));
  board.position.set(-2.28,2.55,-2.2);board.rotation.y=Math.PI/2;scene.add(board);sectorDecor.push(board);
-// Общие детали, чтобы коридор не выглядел голой коробкой.
-// Кабельные магистрали под потолком.
-addSectorProp(.09,.09,25,0x252e29,-1.72,2.88,-14);
-addSectorProp(.09,.09,25,0x252e29,1.72,2.88,-14);
-for(let z=-6;z>-26;z-=4){
- // Настенные электрощиты и таблички.
- const side=z%8===0?1:-1;
- addSectorProp(.055,.62,.82,level===1?0x6a5a3c:0x39443d,side*2.27,1.75,z);
- addSectorProp(.065,.12,.34,level===1?0xb39a61:0x87958a,side*2.22,1.78,z-.08);
- // Небольшой мусор и обломки у краёв пола, не перекрывающие проход.
- addSectorProp(.24,.07,.34,0x252b27,-1.55,.045,z+.7);
- addSectorProp(.16,.11,.22,0x41463d,1.58,.055,z-1.0);
- // Крепления и кабельные скобы на стенах.
- addSectorProp(.12,.12,.16,0x59635a,-2.23,2.72,z);
- addSectorProp(.12,.12,.16,0x59635a,2.23,2.72,z);
+// Детализированная индустриальная отделка коридора.
+const steel=new THREE.MeshStandardMaterial({color:0x303a35,metalness:.72,roughness:.48});
+const darkSteel=new THREE.MeshStandardMaterial({color:0x151c19,metalness:.58,roughness:.62});
+const rust=new THREE.MeshStandardMaterial({color:0x604333,metalness:.35,roughness:.82});
+const glow=new THREE.MeshStandardMaterial({color:0xc4d4bd,emissive:0x829879,emissiveIntensity:1.15});
+const addCylinder=(radius,length,color,x,y,z,axis='z')=>{
+ const m=new THREE.Mesh(new THREE.CylinderGeometry(radius,radius,length,10),color);
+ if(axis==='z')m.rotation.x=Math.PI/2;
+ if(axis==='x')m.rotation.z=Math.PI/2;
+ m.position.set(x,y,z);scene.add(m);sectorDecor.push(m);return m;
+};
+// Две толстые трубы и тонкий кабель вдоль потолка.
+addCylinder(.075,27,steel,-1.78,2.83,-14);
+addCylinder(.055,27,rust,1.78,2.78,-14);
+addCylinder(.025,27,darkSteel,1.52,2.94,-14);
+// Повторяющиеся металлические рёбра и сервисные панели.
+for(let z=-5;z>-27;z-=3.6){
+ for(const side of [-1,1]){
+  addSectorProp(.11,2.92,.16,0x39443e,side*2.22,1.48,z);
+  addSectorProp(.055,.78,1.05,0x202a25,side*2.29,1.72,z-1.05);
+  addSectorProp(.07,.09,.62,0x899184,side*2.245,1.72,z-1.05);
+  addSectorProp(.035,.035,.38,0xc09b61,side*2.20,1.72,z-1.05);
+  // Маленькие крепёжные болты на панелях.
+  for(const yy of [1.38,2.06]){
+   const bolt=addSectorProp(.045,.045,.045,0x9b9b87,side*2.19,yy,z-1.05);
+  }
+ }
+ // Поперечины арок, подчёркивающие глубину.
+ addSectorProp(4.42,.12,.18,0x343e38,0,2.91,z);
+ // Решётка сливного канала в полу.
+ addSectorProp(.34,.018,1.15,0x202824,0,.012,z);
+ for(let k=-2;k<=2;k++)addSectorProp(.025,.02,1.08,0x69746b,k*.065,.025,z);
+ // Световая панель с металлическим корпусом.
+ addSectorProp(.92,.10,1.55,0x252e28,0,3.00,z);
+ const strip=addSectorProp(.72,.025,1.28,0xc3d2b8,0,2.94,z);
+ strip.material=new THREE.MeshStandardMaterial({color:0xc3d2b8,emissive:0x71866d,emissiveIntensity:.8});
+}
+// Пятна сырости на полу и ржавые потёки у стен.
+for(let i=0;i<9;i++){
+ const stain=new THREE.Mesh(new THREE.CircleGeometry(.22+Math.random()*.35,18),new THREE.MeshStandardMaterial({color:0x111a17,roughness:.22,metalness:.15,transparent:true,opacity:.72,side:THREE.DoubleSide}));
+ stain.rotation.x=-Math.PI/2;stain.position.set((Math.random()-.5)*3.2,.018,-5-Math.random()*20);scene.add(stain);sectorDecor.push(stain);
+ const side=Math.random()<.5?-1:1,z=-6-Math.random()*19;
+ addSectorProp(.018,.35+Math.random()*.5,.12,0x493a2e,side*2.29,.65+Math.random()*.7,z);
+}
+// Несколько заметных, но не мешающих проходу объектов у стен.
+for(let i=0;i<4;i++){
+ const side=i%2?1:-1,z=-8-i*4.2;
+ addSectorProp(.52,.72,.48,0x343c35,side*1.78,.36,z);
+ addSectorProp(.56,.08,.52,0x667267,side*1.78,.76,z);
+ addSectorProp(.08,.42,.08,0x8d9b88,side*1.78,.98,z);
 }
 
  if(level===1){for(let z=-7;z>-23;z-=5){addSectorProp(.55,1.1,.5,0x514b3d,-1.95,.55,z);addSectorProp(.48,.08,.42,0x9b8b64,-1.95,1.12,z)}}

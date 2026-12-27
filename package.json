@@ -1,0 +1,9 @@
+{
+  "name": "sector-08",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node --check js/main.js && node --check js/anomalies.js && node --check js/sectors.js && node --check js/audio.js && node --check js/textures.js"
+  }
+}

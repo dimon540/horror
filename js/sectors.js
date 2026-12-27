@@ -1,5 +1,5 @@
 function labelTexture(tex,text,accent){return tex((x,w,h)=>{x.fillStyle='#101713';x.fillRect(0,0,w,h);x.fillStyle=accent;x.fillRect(0,0,w,18);x.fillStyle='#e3e9df';x.font='bold 34px Arial';x.textAlign='center';x.fillText(text, w/2, h/2+12);x.strokeStyle='#8b988c';x.lineWidth=5;x.strokeRect(8,8,w-16,h-16)},512,128)}
-function addSectorProp({box,mat,scene,sectorDecor},{box,mat,scene,sectorDecor},w,h,d,color,x,y,z){const p=box(w,h,d,mat(color),x,y,z);sectorDecor.push(p);return p}
+function addSectorProp({box,mat,scene,sectorDecor},w,h,d,color,x,y,z){const p=box(w,h,d,mat(color),x,y,z);sectorDecor.push(p);return p}
 export function buildSectorTheme({THREE,scene,level,batteryCell,lamps,mat,box,sectorDecor,tex}){
  sectorDecor.forEach(o=>scene.remove(o));sectorDecor=[];
  if(batteryCell){batteryCell.position.set(level%2? -1.45:1.45,.28,-15.5-(level%3)*2);batteryCell.visible=true;}

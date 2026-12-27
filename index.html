@@ -18,7 +18,7 @@ let wm=new THREE.MeshStandardMaterial({map:T.concrete}),fm=new THREE.MeshStandar
 box(4.8,.18,38,fm,0,-.09,-9);box(4.8,.18,38,wm,0,3.15,-9);box(.18,3.2,38,wm,-2.4,1.5,-9);box(.18,3.2,38,wm,2.4,1.5,-9);
 box(10,.18,5,fm,5,-.09,-26.5);box(10,.18,5,wm,5,3.15,-26.5);box(.18,3.2,5,wm,10,1.5,-26.5);box(10,3.2,.18,wm,5,1.5,-24);box(10,3.2,.18,wm,5,1.5,-29);
 for(let z=-2;z>-27;z-=5){for(let s of [-1,1]){let d=box(.08,2.3,.95,mat(0x343d37),s*2.29,1.2,z);if(!door)door=d;box(.03,2.15,.05,mat(0x69746b),s*2.23,1.2,z-.38);box(.04,.08,.08,mat(0xa18f61),s*2.2,1.05,z+.32)}}
-poster=box(.06,1.55,1.15,pm,-2.29,1.75,-5);poster.rotation.y=Math.PI/2;
+poster=box(1.15,1.55,.06,pm,-2.29,1.75,-5);poster.rotation.y=Math.PI/2;
 for(let z=4;z>-28;z-=5){box(.85,.09,2.2,mat(0x101713),0,3.02,z);let bulb=box(.62,.025,1.85,new THREE.MeshBasicMaterial({color:0xc4d6c5}),0,2.96,z);let light=new THREE.PointLight(0xd5e5d5,1.35,11);light.position.set(0,2.7,z);scene.add(light);lamps.push({light,bulb,base:1.35,phase:Math.random()*7})}
 sign=box(.8,.8,.08,sm,0,2.2,-26.8);sign.rotation.y=Math.PI;noteObject=box(.04,.48,.34,mat(0xc8bd91),2.27,1.35,-10);noteObject.rotation.z=-.08;noteObject.userData.note=true;bin=box(.55,.8,.55,mat(0x242b27),1.6,.4,-20);bin.userData.home=bin.position.clone();
 let ambient=new THREE.AmbientLight(0x9eae9f,.62);scene.add(ambient);scene.add(new THREE.HemisphereLight(0xb4c5b5,0x303a32,.42));flashlight=new THREE.SpotLight(0xe5f0dc,2.2,17,Math.PI/7,.45,1.2);flashlight.position.set(0,0,0);flashlight.target.position.set(0,0,-1);camera.add(flashlight);camera.add(flashlight.target);

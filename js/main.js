@@ -1,4 +1,4 @@
-import { spawnAnomaly } from './anomalies.js';
+import { spawnAnomaly, updateAnomalies } from './anomalies.js';
 import { buildSectorTheme } from './sectors.js';
 import { createAudioSystem } from './audio.js';
 import { createTextures } from './textures.js';
@@ -6,8 +6,10 @@ import { createTextures } from './textures.js';
 const $=id=>document.getElementById(id);window.addEventListener('error',e=>{const d=$('desc');if(d)d.textContent='ОШИБКА ЗАПУСКА: '+(e.message||'неизвестная ошибка')+' (обнови страницу и сообщи этот текст разработчику)';});window.addEventListener('unhandledrejection',e=>{const d=$('desc');if(d)d.textContent='ОШИБКА ЗАПУСКА: '+(e.reason?.message||String(e.reason));});const sound=createAudioSystem();
 let scene,camera,renderer,clock,level=0,running=false,anomaly=false,turned=false,yaw=0,pitch=0,keys={},lamps=[],poster,door,bin,sign,noteObject,flashlight,flashlightOn=true,flashlightBattery=100,batteryCell,batteryCellTaken=false,noteRead=false,noteOpen=false,odd=[],sectorDecor=[],step=0,turning=0,turnGoal=0,walked=false;const sectorNames=["ПОДЗЕМНЫЙ ПЕРЕХОД","ЗАКРЫТЫЙ АРХИВ","ЖИЛОЙ БЛОК","МЕДИЦИНСКОЕ КРЫЛО","ТЕХНИЧЕСКИЙ ЭТАЖ","СТАРАЯ СТАНЦИЯ","СЛУЖЕБНЫЙ ТОННЕЛЬ","НУЛЕВОЙ СЕКТОР"];
 const START=7,END=-25;const mat=(c,r=1)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
-function applySectorTheme(){buildSectorTheme({THREE,scene,level,batteryCell,lamps,mat,box,sectorDecor,tex});}
-xp2(0x18221b,.018);camera=new THREE.PerspectiveCamera(74,innerWidth/innerHeight,.08,100);camera.position.set(0,1.65,START);scene.add(camera);
+
+let T;
+function box(w,h,d,m,x,y,z){let o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);scene.add(o);return o}
+function build(){scene=new THREE.Scene();scene.background=new THREE.Color(0x182019);scene.fog=new THREE.FogExp2(0x18221b,.018);camera=new THREE.PerspectiveCamera(74,innerWidth/innerHeight,.08,100);camera.position.set(0,1.65,START);scene.add(camera);
 let wm=new THREE.MeshStandardMaterial({map:T.concrete}),fm=new THREE.MeshStandardMaterial({map:T.tile}),pm=new THREE.MeshStandardMaterial({map:T.poster}),sm=new THREE.MeshStandardMaterial({map:T.sign,emissive:0x17251b});
 box(4.8,.18,38,fm,0,-.09,-9);box(4.8,.18,38,wm,0,3.15,-9);box(.18,3.2,38,wm,-2.4,1.5,-9);box(.18,3.2,38,wm,2.4,1.5,-9);
 box(10,.18,5,fm,5,-.09,-26.5);box(10,.18,5,wm,5,3.15,-26.5);box(.18,3.2,5,wm,10,1.5,-26.5);box(10,3.2,.18,wm,5,1.5,-24);box(10,3.2,.18,wm,5,1.5,-29);
@@ -37,7 +39,7 @@ if(!anomaly&&turning){let d=turnGoal-yaw;while(d>Math.PI)d-=Math.PI*2;while(d< -
 if(anomaly&&!turning&&camera.position.z>START-.4)decide(true);
 if(!anomaly&&turned&&!turning&&camera.position.x>8.5)decide(true);
 if(batteryCell&&!batteryCellTaken){batteryCell.rotation.y+=dt*.7;batteryCell.position.y=.28+Math.sin(t*2.2)*.045;}lamps.forEach(l=>{if(!anomaly)l.light.intensity=l.base*(.94+Math.sin(t*3+l.phase)*.04)});
-odd.forEach(o=>{if(o.geometry?.type==='BoxGeometry')o.position.y=.3+Math.sin(t*2)*.25});
+if(updateAnomalies({odd,camera,delta:dt,time:t})){decide(false);}
 }renderer.render(scene,camera)}
 init();
 })();

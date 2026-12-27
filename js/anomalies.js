@@ -1,4 +1,4 @@
-export function spawnAnomaly({THREE,scene,mat,lamps,poster,door,bin,sign,box,odd,tone,drone,$}){let n=Math.floor(Math.random()*11);
+export function spawnAnomaly({THREE,scene,mat,lamps,poster,door,bin,sign,box,odd,tone,drone,$}){let n=Math.floor(Math.random()*12);
 if(n===0)lamps.forEach(l=>{l.light.color.setHex(0xff1710);l.light.intensity=1.2});
 if(n===1)poster.material=mat(0x8d1714);
 if(n===2)door.scale.y=1.65;
@@ -45,6 +45,20 @@ if(n===10){
  creature.userData.anomalyType='stalker';
  scene.add(creature);odd.push(creature);
 }
+if(n===11){
+ // Ложный выход: подсвеченная дверь появляется там, где раньше была глухая стена.
+ const portal=new THREE.Group();
+ const frame=new THREE.MeshStandardMaterial({color:0x4c2924,metalness:.45,roughness:.7});
+ const glow=new THREE.MeshStandardMaterial({color:0x260604,emissive:0xa51d14,emissiveIntensity:1.4});
+ const postL=new THREE.Mesh(new THREE.BoxGeometry(.13,2.55,.16),frame);postL.position.set(-.68,1.27,0);portal.add(postL);
+ const postR=postL.clone();postR.position.x=.68;portal.add(postR);
+ const lintel=new THREE.Mesh(new THREE.BoxGeometry(1.48,.14,.16),frame);lintel.position.set(0,2.55,0);portal.add(lintel);
+ const doorPanel=new THREE.Mesh(new THREE.BoxGeometry(1.18,2.35,.07),glow);doorPanel.position.set(0,1.18,-.035);portal.add(doorPanel);
+ const signPanel=new THREE.Mesh(new THREE.BoxGeometry(.82,.24,.08),new THREE.MeshBasicMaterial({color:0xc52d20}));signPanel.position.set(0,2.73,-.02);portal.add(signPanel);
+ const beacon=new THREE.PointLight(0xc52d20,1.8,5);beacon.position.set(0,2.35,.45);portal.add(beacon);
+ portal.position.set(0,0,-20.5);portal.userData.anomalyType='falseExit';portal.userData.beacon=beacon;
+ scene.add(portal);odd.push(portal);
+}
 // Игрок сам решает, когда развернуться: аномалия не управляет камерой.
 $('objective').textContent='АНОМАЛИЯ ОБНАРУЖЕНА — РАЗВЕРНИСЬ И ВЕРНИСЬ';
 drone()}
@@ -68,6 +82,10 @@ export function updateAnomalies({odd,camera,delta,time}){
    entity.position.x=Math.sin(time*.65)*.12;
   }else if(kind==='watchers'){
    entity.children.forEach((figure,index)=>{figure.rotation.z=Math.sin(time*1.4+index*.8)*.035;});
+  }else if(kind==='falseExit'){
+   const beacon=entity.userData.beacon;
+   if(beacon)beacon.intensity=1.1+Math.sin(time*7)*.65;
+   entity.rotation.y=Math.sin(time*.8)*.025;
   }
  }
  return caught;

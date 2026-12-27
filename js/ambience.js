@@ -15,7 +15,8 @@ export function createSectorAmbience({THREE,scene,level}){
  }
  const geometry=new THREE.BufferGeometry();
  geometry.setAttribute('position',new THREE.BufferAttribute(positions,3));
- const material=new THREE.PointsMaterial({color,size:level===4?.055:.035,transparent:true,opacity:level===7?.72:.48,depthWrite:false,sizeAttenuation:true});
+ // Tiny, low-contrast specks: atmospheric dust rather than glowing orbs.
+ const material=new THREE.PointsMaterial({color,size:level===4?.014:.009,transparent:true,opacity:level===7?.3:.2,depthWrite:false,sizeAttenuation:true});
  const dust=new THREE.Points(geometry,material);scene.add(dust);
  const rings=[];
  if(level===7){
@@ -43,7 +44,7 @@ export function createSectorAmbience({THREE,scene,level}){
    if(a[k]>2.15)a[k]=-2.1;
   }
   geometry.attributes.position.needsUpdate=true;
-  if(level===4)material.opacity=.3+.25*(.5+.5*Math.sin(time*13));
+  if(level===4)material.opacity=.16+.1*(.5+.5*Math.sin(time*13));
   if(level===7)rings.forEach((ring,i)=>{ring.rotation.x+=delta*(.12+i*.04);ring.rotation.z-=delta*(.18+i*.06);ring.position.y=1.35+i*.22+Math.sin(time*.8+i)*.08;});
  }
  function dispose(){

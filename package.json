@@ -4,6 +4,6 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "check": "node --check js/main.js && node --check js/anomalies.js && node --check js/sectors.js && node --check js/audio.js && node --check js/textures.js"
+    "check": "node --check js/main.js && node --check js/anomalies.js && node --check js/sectors.js && node --check js/audio.js && node --check js/textures.js && node --check js/ambience.js"
   }
 }

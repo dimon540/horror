@@ -1,6 +1,45 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>СЕКТОР 08 — аномалии</title>
-<link rel="stylesheet" href="./css/style.css"></head><body>
-<div id="hud" class="hide"><div id="stats">ЗАБРОШЕННЫЙ ПЕРЕХОД<div id="level">СЕКТОР 0 / 8</div><div id="objective">ЗАДАЧА: НАЙТИ ВЫХОД</div><div id="batteryHud" style="margin-top:12px;color:#d8c99a;letter-spacing:2px">ФОНАРЬ: 100%</div></div><div id="goal">ОБЫЧНО — ИДИ ВПЕРЁД<br>АНОМАЛИЯ — ВОЗВРАЩАЙСЯ</div><div id="prompt"></div><div id="hint">WASD — ДВИЖЕНИЕ · SHIFT — БЕГ · F — ФОНАРЬ · E — ОСМОТР</div></div><div id="vignette"></div><div id="grain"></div>
-<div id="story" class="hide"><article><small>НАЙДЕННЫЙ ДОКУМЕНТ</small><h2 id="storyTitle">ЗАПИСКА № 01</h2><p id="storyText"></p><button id="storyClose">ЗАКРЫТЬ И ПРОДОЛЖИТЬ</button></article></div><div id="overlay"><div id="panel"><small>АРХИВ ОБЪЕКТА / 1998</small><h1 id="title">СЕКТОР<br>08</h1><p id="desc">Бесконечный подземный переход. Внимательно изучай коридор и ищи то, что здесь не должно находиться.</p><ul id="rules"><li>Если всё обычно — иди вперёд и поверни направо.</li><li>Если заметил любую аномалию — развернись и вернись к началу.</li><li>Ошибка сбрасывает прогресс. Доберись до сектора 8.</li></ul><button id="start">НАЧАТЬ СМЕНУ</button></div></div>
-<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script><script type="module" src="./js/main.js"></script></body></html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080b09">
+<title>СЕКТОР 08 — объект наблюдения</title>
+<link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+<div id="hud" class="hide">
+  <div id="stats"><span class="hud-kicker">ТЕКУЩАЯ ЗОНА</span><div id="level">СЕКТОР 0 / 8</div><div id="objective">ЗАДАЧА: НАЙТИ ВЫХОД</div><div id="batteryHud">ФОНАРЬ: 100%</div></div>
+  <div id="goal">ОБЫЧНО — ИДИ ВПЕРЁД<br>АНОМАЛИЯ — ВОЗВРАЩАЙСЯ</div>
+  <div id="prompt"></div>
+  <div id="hint">WASD — ДВИЖЕНИЕ <i></i> SHIFT — БЕГ <i></i> F — ФОНАРЬ <i></i> E — ОСМОТР <i></i> ESC — ПАУЗА</div>
+</div>
+<div id="vignette"></div><div id="grain"></div>
+<div id="story" class="hide"><article><small>НАЙДЕННЫЙ ДОКУМЕНТ</small><h2 id="storyTitle">ЗАПИСКА № 01</h2><p id="storyText"></p><button id="storyClose">ЗАКРЫТЬ И ПРОДОЛЖИТЬ</button></article></div>
+<div id="pause" class="hide">
+  <div class="pause-card"><span class="eyebrow">ОБЪЕКТ 08 / СЕАНС ПРИОСТАНОВЛЕН</span><h2>ПАУЗА</h2><p>Коридор никуда не исчезнет. Он просто ждёт.</p><button id="resume">ПРОДОЛЖИТЬ СМЕНУ</button><span class="pause-note">Нажми ESC, чтобы вернуться к паузе</span></div>
+</div>
+<div id="overlay">
+  <div class="menu-noise"></div>
+  <header class="menu-top"><div class="brand-mark"><span class="brand-symbol">08</span><span>ОТДЕЛ НЕШТАТНЫХ<br>ЯВЛЕНИЙ</span></div><div class="top-status"><span class="status-dot"></span> СИСТЕМА НАБЛЮДЕНИЯ АКТИВНА <b>1998 / 11 / 04</b></div></header>
+  <main id="panel">
+    <section class="menu-copy">
+      <div class="eyebrow"><span class="red-line"></span> ЗАСЕКРЕЧЕННОЕ ДЕЛО № 008-Н</div>
+      <h1 id="title">СЕКТОР<span>08</span></h1>
+      <p id="desc">Заброшенный подземный комплекс. Восемь зон, один маршрут и нечто, что научилось копировать окружающий мир.</p>
+      <div class="menu-actions"><button id="start"><span>НАЧАТЬ СМЕНУ</span><b>↗</b></button><div class="launch-caption">ПРОТОКОЛ ДОСТУПА: <strong>РАЗРЕШЁН</strong></div></div>
+      <div class="menu-foot">НЕ ВСЁ, ЧТО ВЫГЛЯДИТ ЗНАКОМО, ДОЛЖНО БЫТЬ ЗДЕСЬ.</div>
+    </section>
+    <aside class="case-file">
+      <div class="file-head"><span>ЛИЧНОЕ ДЕЛО / 08</span><span>АРХИВ 1998</span></div>
+      <div class="radar"><div class="radar-ring ring-a"></div><div class="radar-ring ring-b"></div><div class="radar-cross"></div><div class="radar-sweep"></div><div class="radar-blip"></div><span class="radar-label">СИГНАЛ НЕСТАБИЛЕН</span></div>
+      <div class="file-title">ПРОТОКОЛ ВЫЖИВАНИЯ</div>
+      <ol id="rules"><li><b>01</b><span>Изучи пространство. Не торопись.</span></li><li><b>02</b><span>Всё нормально — двигайся вперёд.</span></li><li><b>03</b><span>Есть аномалия — возвращайся назад.</span></li></ol>
+      <div class="file-bottom"><span>УРОВЕНЬ УГРОЗЫ</span><strong>НЕИЗВЕСТЕН</strong></div>
+    </aside>
+  </main>
+  <footer class="menu-bottom"><span>СЕКТОР 08 <i>•</i> СЛУЖЕБНЫЙ ТЕРМИНАЛ</span><span>WASD / MOUSE <i>•</i> РЕКОМЕНДУЮТСЯ НАУШНИКИ</span><span>BUILD 0.8.4</span></footer>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script type="module" src="./js/main.js"></script>
+</body></html>

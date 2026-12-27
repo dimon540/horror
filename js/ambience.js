@@ -1,5 +1,5 @@
 // Sector-specific moving atmosphere. Kept separate from gameplay and collision.
-export function createSectorAmbience({THREE,scene,level}){
+export function createSectorAmbience({THREE,scene,level,camera}){
  const colors=[0xa9c5b0,0xd8c28a,0x9abbd8,0xc5b8cf,0xe3b36c,0x9bd5df,0xb5c4bd,0xd58eae];
  const color=colors[Math.min(level,7)];
  const count=level===4?42:level===7?34:58;
@@ -8,7 +8,7 @@ export function createSectorAmbience({THREE,scene,level}){
  for(let i=0;i<count;i++){
   positions[i*3]=(Math.random()-.5)*4.1;
   positions[i*3+1]=.15+Math.random()*2.65;
-  positions[i*3+2]=-2-Math.random()*25;
+  positions[i*3+2]=-2-Math.random()*20;
   velocity[i*3]=(Math.random()-.5)*.08;
   velocity[i*3+1]=(level===4?-.35:level===1?.12:.025)+Math.random()*.04;
   velocity[i*3+2]=(Math.random()-.5)*.12;
@@ -27,9 +27,9 @@ export function createSectorAmbience({THREE,scene,level}){
    scene.add(ring);rings.push(ring);
   }
  }
- let elapsed=0;
  function update(delta,time){
-  elapsed+=delta;
+  // Keep a moving cloud around the player, so dust is encountered along the whole route.
+  dust.position.set(camera.position.x,0,camera.position.z);
   const a=geometry.attributes.position.array;
   for(let i=0;i<count;i++){
    const k=i*3;
@@ -38,8 +38,8 @@ export function createSectorAmbience({THREE,scene,level}){
    a[k+2]+=velocity[k+2]*delta;
    if(a[k+1]>3.05)a[k+1]=.12;
    if(a[k+1]<.08)a[k+1]=2.95;
-   if(a[k+2]<-28)a[k+2]=-2;
-   if(a[k+2]>-1.5)a[k+2]=-27.5;
+   if(a[k+2]<-22)a[k+2]=-2;
+   if(a[k+2]>-1.5)a[k+2]=-21.5;
    if(a[k]<-2.15)a[k]=2.1;
    if(a[k]>2.15)a[k]=-2.1;
   }

@@ -2,12 +2,13 @@ import { spawnAnomaly, updateAnomalies } from './anomalies.js';
 import { buildSectorTheme } from './sectors.js';
 import { createAudioSystem } from './audio.js';
 import { createTextures } from './textures.js';
+import { createSectorAmbience } from './ambience.js';
 (()=>{'use strict';
 const $=id=>document.getElementById(id);window.addEventListener('error',e=>{const d=$('desc');if(d)d.textContent='ОШИБКА ЗАПУСКА: '+(e.message||'неизвестная ошибка')+' (обнови страницу и сообщи этот текст разработчику)';});window.addEventListener('unhandledrejection',e=>{const d=$('desc');if(d)d.textContent='ОШИБКА ЗАПУСКА: '+(e.reason?.message||String(e.reason));});const sound=createAudioSystem();
 let scene,camera,renderer,clock,level=0,running=false,paused=false,anomaly=false,turned=false,yaw=0,pitch=0,keys={},lamps=[],poster,door,bin,sign,noteObject,flashlight,flashlightOn=true,flashlightBattery=100,batteryCell,batteryCellTaken=false,noteRead=false,noteOpen=false,odd=[],sectorDecor=[],step=0,turning=0,turnGoal=0,walked=false;const sectorNames=["ПОДЗЕМНЫЙ ПЕРЕХОД","ЗАКРЫТЫЙ АРХИВ","ЖИЛОЙ БЛОК","МЕДИЦИНСКОЕ КРЫЛО","ТЕХНИЧЕСКИЙ ЭТАЖ","СТАРАЯ СТАНЦИЯ","СЛУЖЕБНЫЙ ТОННЕЛЬ","НУЛЕВОЙ СЕКТОР"];
 const START=7,END=-25;const mat=(c,r=1)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
 
-let T,tex;
+let T,tex,ambience=null;
 function box(w,h,d,m,x,y,z){let o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);scene.add(o);return o}
 function build(){scene=new THREE.Scene();scene.background=new THREE.Color(0x182019);scene.fog=new THREE.FogExp2(0x18221b,.018);camera=new THREE.PerspectiveCamera(74,innerWidth/innerHeight,.08,100);camera.position.set(0,1.65,START);scene.add(camera);
 let wm=new THREE.MeshStandardMaterial({map:T.concrete}),fm=new THREE.MeshStandardMaterial({map:T.tile}),pm=new THREE.MeshStandardMaterial({map:T.poster}),sm=new THREE.MeshStandardMaterial({map:T.sign,emissive:0x17251b});
@@ -20,7 +21,7 @@ sign=box(.8,.8,.08,sm,0,2.2,-26.8);sign.rotation.y=Math.PI;noteObject=box(.04,.4
 let ambient=new THREE.AmbientLight(0x9eae9f,.38);scene.add(ambient);scene.add(new THREE.HemisphereLight(0xb4c5b5,0x202820,.32));flashlight=new THREE.SpotLight(0xe5f0dc,2.2,17,Math.PI/7,.45,1.2);flashlight.position.set(0,0,0);flashlight.target.position.set(0,0,-1);camera.add(flashlight);camera.add(flashlight.target);
 }
 const {init:audioInit,tone,foot,success,fail,drone}=sound;
-function applySectorTheme(){buildSectorTheme({THREE,scene,level,batteryCell,lamps,mat,box,sectorDecor,tex});}
+function applySectorTheme(){ambience?.dispose();buildSectorTheme({THREE,scene,level,batteryCell,lamps,mat,box,sectorDecor,tex});ambience=createSectorAmbience({THREE,scene,level});}
 function resetScene(){noteRead=false;batteryCellTaken=false;if(batteryCell){batteryCell.visible=true;}anomaly=false;turned=false;turning=0;walked=false;yaw=0;pitch=0;camera.position.set(0,1.65,START);camera.rotation.set(0,0,0);lamps.forEach(l=>{l.light.color.setHex(0xb9cbb7);l.light.intensity=l.base;l.bulb.material=new THREE.MeshBasicMaterial({color:0xc4d6c5})});poster.material=new THREE.MeshStandardMaterial({map:T.poster});door.scale.y=1;bin.position.copy(bin.userData.home);bin.rotation.set(0,0,0);sign.material=new THREE.MeshStandardMaterial({map:T.sign,emissive:0x17251b});odd.forEach(o=>scene.remove(o));odd=[];applySectorTheme()}
 function updateLevel(){ $('level').textContent='СЕКТОР '+level+' / 8';$('stats').firstChild.textContent=sectorNames[Math.min(level,7)];$('objective').textContent=['ЗАДАЧА: ИЗУЧИ ПЕРЕХОД','ЗАДАЧА: НАЙДИ ДОКУМЕНТЫ','ЗАДАЧА: ПРОВЕРЬ КВАРТИРЫ','ЗАДАЧА: ОСМОТРИ ПАЛАТЫ','ЗАДАЧА: ПРОВЕРЬ ОБОРУДОВАНИЕ','ЗАДАЧА: НАЙДИ ПУТЬ НА ПЛАТФОРМУ','ЗАДАЧА: ИДИ ПО ТОННЕЛЮ','ЗАДАЧА: ДОБЕРИСЬ ДО НУЛЯ'][Math.min(level,7)]}
 function openNote(){if(noteOpen||noteRead)return;noteOpen=true;$('storyTitle').textContent='ЗАПИСКА № 0'+(level+1);$('storyText').textContent=['«Если лампы горят ровно — продолжай путь. Если увидишь то, чего раньше не было, возвращайся. Не доверяй указателям. Особенно тем, на которых написано ВЫХОД».','«Архив закрыт по приказу № 17. Все папки о повторяющихся коридорах изъяты. Если ты читаешь это, значит, кто-то снова открыл хранилище».','«В квартирах никто не жил с 1998 года. Но каждую ночь диспетчер получает заявки на свет в окнах. Не отвечай на звонки из пустых комнат».','«Палаты должны быть пустыми. Персонал эвакуирован. Если услышишь, как тебя зовут из-за ширмы, не подходи».','«Не включай резервный генератор. Он питает не лампы, а то, что движется между ними».','«Поезд не числится в расписании. Если двери откроются, не заходи, даже если внутри кто-то просит о помощи».','«Туннель построен короче, чем он выглядит. Мы измеряли его трижды. Каждый раз он становился длиннее».','«Нулевой сектор не является частью здания. Это место, откуда здание смотрит на нас».'][Math.min(level,7)];$('story').classList.remove('hide');document.exitPointerLock?.();noteRead=true;$('prompt').textContent='ЗАПИСКА ДОБАВЛЕНА В ЖУРНАЛ'}
@@ -40,7 +41,7 @@ if(!anomaly&&turning){let d=turnGoal-yaw;while(d>Math.PI)d-=Math.PI*2;while(d< -
 if(anomaly&&!turning&&camera.position.z>START-.4)decide(true);
 if(!anomaly&&turned&&!turning&&camera.position.x>8.5)decide(true);
 if(batteryCell&&!batteryCellTaken){batteryCell.rotation.y+=dt*.7;batteryCell.position.y=.28+Math.sin(t*2.2)*.045;}lamps.forEach(l=>{if(!anomaly)l.light.intensity=l.base*(.94+Math.sin(t*3+l.phase)*.04)});
-if(updateAnomalies({odd,camera,delta:dt,time:t})){decide(false);}
+if(updateAnomalies({odd,camera,delta:dt,time:t})){decide(false);}ambience?.update(dt,t);
 }renderer.render(scene,camera)}
 init();
 })();

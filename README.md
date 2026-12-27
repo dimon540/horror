@@ -42,3 +42,14 @@ python -m http.server 8000
 ## Технологии
 
 HTML, CSS, JavaScript ES Modules, Three.js, Canvas API и Web Audio API.
+
+
+## Проверка JavaScript
+
+Для проверки синтаксиса всех игровых модулей установи Node.js и выполни:
+
+```bash
+npm run check
+```
+
+GitHub Actions также запускает эту проверку при каждом push в `main`.
